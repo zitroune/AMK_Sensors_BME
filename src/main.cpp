@@ -3,6 +3,8 @@
 #include <Adafruit_Sensor.h>
 #include <Adafruit_BME680.h>
 
+#define TEMPERATURESENSOR 200
+
 Adafruit_BME680 bme;
 
 void setup() {
@@ -14,12 +16,15 @@ void setup() {
     Serial.println("This is not valid sensor");
     while(1);
   }
+  
 }
 
 void loop() {
   // put your main code here, to run repeatedly:
 
   if (bme.performReading()){
+    bme.setGasHeater(TEMPERATURESENSOR,10000);
+
     
     float temperature = bme.temperature;
     float humidity = bme.humidity;
@@ -36,6 +41,10 @@ void loop() {
 
     Serial.print(",");
     Serial.print(resistance);
+
+    Serial.print(",");
+    Serial.print(TEMPERATURESENSOR);
+    
 
     Serial.print("\n");
     

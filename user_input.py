@@ -5,24 +5,30 @@ from datetime import datetime
 import time
 import keyboard
 
-ser = serial.Serial("COM9",115200) #will need to find the right com port, ANNOYINNNNGGGGGGGG AAAA
-outfile = open('data.csv', 'a')
+ser = serial.Serial("COM11",115200) #will need to find the right com port, ANNOYINNNNGGGGGGGG AAAA
+outfile = open('data.csv', 'w')
 
 def read_serial():
     while True:
+        timestart = datetime.now()
         line = ser.readline().decode(errors='ignore').strip()
-        outfile.write(f"{line}\n")
+        timend = datetime.now()
+        timing = timend - timestart
+        difference = round(timing.total_seconds(), 2)
+
+        outfile.write(f"{line},{difference}\n")
         outfile.flush()
-        print(f"{line}")
+        
 
 def put_annotation():
     while True:
         keyboard.wait('a')
-        label = input("Enter annotation: ")
+        print("Enter annotation: ")
+        label = input()
         timestamp = datetime.now()
         outfile.write(f"{timestamp},{label}\n")
         outfile.flush()
         print(f"{timestamp},{label}")
 
 threading.Thread(target=read_serial, daemon=True).start()
-put_annotation()
+#put_annotation()
