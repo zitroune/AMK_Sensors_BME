@@ -5,7 +5,16 @@ from datetime import datetime
 import time
 import keyboard
 
-ser = serial.Serial("COM11",115200) #will need to find the right com port, ANNOYINNNNGGGGGGGG AAAA
+import os
+import platform
+
+#Should be platform indpendant, also would need generic solution for building
+if platform.system() == "Windows":
+    PORT = "COM11"
+else:
+    PORT = "/dev/ttyUSB0"
+
+ser = serial.Serial(PORT,115200) #will need to find the right com port, ANNOYINNNNGGGGGGGG AAAA
 outfile = open('data.csv', 'w')
 
 def read_serial():
