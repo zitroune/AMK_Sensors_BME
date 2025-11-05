@@ -59,13 +59,15 @@ void handleButtonAction() {
             loggingActive = false;
             Serial.println("Logging stopped (long press)");
             indicateLoggingStop();
+            stopLog();
             buttonHeld = true;
             break;
         }
     }
 
     if (!buttonHeld) {
-        createNewFile();
+        //createNewFile();
+        startLog();
         loggingActive = true;
         measurementStartTime = millis();
         Serial.println("New measurement started");

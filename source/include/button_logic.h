@@ -1,6 +1,6 @@
 #pragma once
 #include <Arduino.h>
-#include "sd_card_logger.h"
+#include "mqtt_client.h"
 
 // ----- CONFIGURATION -----
 #define BUTTON_PIN 0     // Boot button (check board)

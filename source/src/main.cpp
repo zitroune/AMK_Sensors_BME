@@ -2,7 +2,8 @@
 #include <Wire.h>
 #include <Adafruit_Sensor.h>
 #include <Adafruit_BME680.h>
-#include "sd_card_logger.h"
+#include "mqtt_client.h"
+
 #include "button_logic.h"
 
 #define TEMPERATURESENSOR 200
@@ -24,34 +25,27 @@ void setup() {
     Serial.println("This is not valid sensor");
     while(1);
   }
-
-  bme.setGasHeater(TEMPERATURESENSOR, 10000); // Set only once
-  initSD();
+  
+  initMQTT();
+  startLog();
   Serial.println("Press button to log new measurement, long press to stop logging.");
 }
 
 void loop() {
   // run repeatedly:
 
+  mqttLoop();
+
   if (buttonPressed) {
     handleButtonAction();
   }
 
   // Guards
-  if (!loggingActive) return;
+  //if (!loggingActive) return;
   if (millis() - lastLog <= LOOP_INTERVALL) return; // Replaces delay(1000);
   if (!bme.performReading()) return;
 
-  // check for 24-hour rollover
-  if (millis() - measurementStartTime >= MEASUREMENT_DURATION) {
-    Serial.println("24h reached — creating new file");
-    createNewFile();
-    measurementStartTime = millis();  // Reset starttime
-  }
-
   lastLog = millis();
-
-  //bme.setGasHeater(TEMPERATURESENSOR,10000);  // TODO Check how that works
 
   // Read data
   float temperature = bme.temperature;
@@ -60,9 +54,8 @@ void loop() {
   float resistance = bme.gas_resistance/1000.0;
 
   // Serial output
-  Serial.printf("%.2f,%.2f,%.2f,%.2f,%d\n",
-                temperature, humidity, pressure, resistance, TEMPERATURESENSOR);
+  Serial.printf("%.2f,%.2f,%.2f,%.2f\n", temperature, humidity, pressure, resistance);
 
-  // SD card logging
-  logToSD(temperature, humidity, pressure, resistance, TEMPERATURESENSOR);
+  // MQTT logging
+  logToMQTT(temperature, humidity, pressure, resistance);
 }

@@ -41,3 +41,6 @@ def put_annotation():
 
 threading.Thread(target=read_serial, daemon=True).start()
 #put_annotation()
+
+ser.close()
+
