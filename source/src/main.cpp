@@ -4,28 +4,46 @@
 #include <Adafruit_BME680.h>
 
 #define TEMPERATURESENSOR 200
+#define BUTTONPIN 0
 
 Adafruit_BME680 bme;
+static bool lastButtonState = HIGH;
+static int measurementCounter = 1;
+static int timeSinceLastMeasurement = 0;
 
 void setup() {
   // put your setup code here, to run once:
   Serial.begin(115200);
-  delay(3000);
 
   if (!bme.begin()){
     Serial.println("This is not valid sensor");
     while(1);
   }
-  
+
+  Serial.print("Start,1\n");
 }
 
 void loop() {
   // put your main code here, to run repeatedly:
 
-  if (bme.performReading()){
-    bme.setGasHeater(TEMPERATURESENSOR,10000);
+  if (digitalRead(BUTTONPIN) == LOW) {
+    // End of Previous measurement
+    Serial.print("End,");
+    Serial.print(measurementCounter);
+    Serial.print(",");
+    Serial.print((millis()-timeSinceLastMeasurement)/1000.0);
+    timeSinceLastMeasurement = millis();
+    Serial.print("\n");
 
-    
+    // Start of new measurement
+    measurementCounter++;
+    Serial.print("Start,");
+    Serial.print(measurementCounter);
+    Serial.print("\n");
+  }
+
+  if (bme.performReading()){
+
     float temperature = bme.temperature;
     float humidity = bme.humidity;
     float pressure = bme.pressure/100.0;
@@ -42,13 +60,6 @@ void loop() {
     Serial.print(",");
     Serial.print(resistance);
 
-    Serial.print(",");
-    Serial.print(TEMPERATURESENSOR);
-    
-
-    Serial.print("\n");
-    
+    Serial.print("\n"); 
   }
-  
-  delay(1000);
 }
