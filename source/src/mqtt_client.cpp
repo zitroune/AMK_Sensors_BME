@@ -56,7 +56,7 @@ String startLog() {
 
 String stopLog() {
     if (!mqttConnected) return "";
-    Serial.println("[MQTT] Start Logging Session...");
+    Serial.println("[MQTT] Stop Logging Session...");
     mqttClient.publish("bme", LONG_PRESS_PAYLOAD);
     return "mqtt_session";
 }

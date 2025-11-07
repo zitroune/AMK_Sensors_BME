@@ -47,15 +47,15 @@ FIELDNAMES = ["timestamp", "temperature", "humidity", "pressure", "resistance"]
 # --- Global State ---
 current_file = None
 measurement_id = 0
+logging_active = False
 
-
-def create_new_logfile(payload : str):
+def create_new_logfile():
     """Creates a new CSV logfile with incremented measurement ID."""
     global measurement_id, current_file
 
     measurement_id += 1
     date_str = datetime.now().strftime("%Y-%m-%d")
-    filename = f"{date_str}_{measurement_id:02d}_{payload}.csv"
+    filename = f"{date_str}_{measurement_id:02d}_measurement.csv"
     filepath = DATA_DIR / filename
 
     with open(filepath, "w", newline="") as f:
@@ -88,10 +88,14 @@ def append_to_log(payload: str):
 def on_message(client, userdata, msg):
     payload = msg.payload.decode().strip()
 
-    if payload.upper() == "START" or payload.upper() == "CALIBRATION":
-        create_new_logfile(payload.upper())
+    if payload.upper() == "START": 
+        create_new_logfile()
+        logging_active = True
+    elif payload.upper() == "STOP":
+        logging_active = False
     else:
-        append_to_log(payload)
+        if logging_active:
+            append_to_log(payload)
 
 
 def on_disconnect(client, userdata, rc):
@@ -104,7 +108,6 @@ def on_disconnect(client, userdata, rc):
         except:
             print("[INFO] Retry in 5 seconds...")
             time.sleep(5)
-
 
 # --- MQTT Setup ---
 client = mqtt.Client()

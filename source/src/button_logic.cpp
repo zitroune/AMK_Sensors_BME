@@ -52,6 +52,7 @@ void indicateLoggingStop() {
 void handleButtonAction() {
     buttonPressed = false;
     buttonPressTime = millis();
+    buttonHeld = false;
 
     while (digitalRead(BUTTON_PIN) == LOW) {
         delay(10);
@@ -66,15 +67,12 @@ void handleButtonAction() {
     }
 
     if (!buttonHeld) {
-        //createNewFile();
         startLog();
         loggingActive = true;
         measurementStartTime = millis();
         Serial.println("New measurement started");
         indicateLoggingStart();
     }
-
-    buttonHeld = false;
 }
 
 // ------------------- INITIAL SETUP -------------------
