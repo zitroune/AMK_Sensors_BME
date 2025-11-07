@@ -6,3 +6,4 @@
 .vscode/ipch
 .venv
 source.code-workspace
+include/secrets.h
