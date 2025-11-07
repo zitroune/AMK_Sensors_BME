@@ -1,2 +1,5 @@
 .vsc/
 .venv/
+*.log
+*.err
+
