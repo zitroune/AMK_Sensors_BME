@@ -89,4 +89,4 @@ echo
 echo "[INFO] Done. State:"
 sudo systemctl status mqtt_logger.service --no-pager
 echo
-echo "[HINWEIS] Laufende Logs: tail -f \"$LOG_PATH\""
+echo "[HINWEIS] Running Logs: tail -f \"$LOG_PATH\""

@@ -1,12 +1,40 @@
 import paho.mqtt.client as mqtt
+import re
 import csv
 import time
 from datetime import datetime
 from pathlib import Path
 
+# --- Load MQTT config from secrets.h if available ---
+def load_mqtt_config():
+    secrets_path = Path(__file__).resolve().parents[1] / "include" / "secrets.h"
+    broker = "localhost"    # fallback
+    port = 1883             # fallback
+
+    if not secrets_path.exists():
+        print(f"[WARN] {secrets_path} not found. Using defaults: {broker}:{port}")
+        return broker, port
+
+    try:
+        with open(secrets_path, "r") as f:
+            text = f.read()
+            server_match = re.search(r'mqtt_server\s*=\s*"([^"]+)"', text)
+            port_match = re.search(r'mqtt_port\s*=\s*(\d+)', text)
+
+            if server_match:
+                broker = server_match.group(1)
+            if port_match:
+                port = int(port_match.group(1))
+
+            print(f"[INFO] Loaded MQTT config from secrets.h: {broker}:{port}")
+    except Exception as e:
+        print(f"[WARN] Failed to parse secrets.h: {e}")
+        print(f"[INFO] Using defaults: {broker}:{port}")
+
+    return broker, port
+
 # --- MQTT Configuration ---
-BROKER = "172.27.34.165"
-PORT = 1884
+BROKER, PORT = load_mqtt_config()
 TOPIC = "bme"
 
 # --- File & Directory Setup ---
@@ -21,13 +49,13 @@ current_file = None
 measurement_id = 0
 
 
-def create_new_logfile():
+def create_new_logfile(payload : str):
     """Creates a new CSV logfile with incremented measurement ID."""
     global measurement_id, current_file
 
     measurement_id += 1
     date_str = datetime.now().strftime("%Y-%m-%d")
-    filename = f"{date_str}_measurement_{measurement_id:02d}.csv"
+    filename = f"{date_str}_{measurement_id:02d}_{payload}.csv"
     filepath = DATA_DIR / filename
 
     with open(filepath, "w", newline="") as f:
@@ -60,8 +88,8 @@ def append_to_log(payload: str):
 def on_message(client, userdata, msg):
     payload = msg.payload.decode().strip()
 
-    if payload.upper() == "START":
-        create_new_logfile()
+    if payload.upper() == "START" or payload.upper() == "CALIBRATION":
+        create_new_logfile(payload.upper())
     else:
         append_to_log(payload)
 
