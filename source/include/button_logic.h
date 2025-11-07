@@ -3,8 +3,8 @@
 #include "mqtt_client.h"
 
 // ----- CONFIGURATION -----
-#define BUTTON_PIN 0     // Boot button (check board)
-#define LED_PIN 13       // Onboard LED (check board)
+#define BUTTON_PIN 0     // Boot button
+#define LED_PIN 15       // Onboard LED
 #define BLINK_LONG 200
 #define BLINK_SHORT 100
 #define LONG_PRESS_INTERVAL 2000  // in ms

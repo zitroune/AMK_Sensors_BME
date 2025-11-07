@@ -4,11 +4,16 @@
 #include <WiFi.h>
 #include <PubSubClient.h>
 
+#define LONG_PRESS_PAYLOAD "CALIBRATION"
+#define SHORT_PRESS_PAYLOAD "START"
+
+
 WiFiClient espClient;
 PubSubClient mqttClient(espClient);
 
 static bool mqttConnected = false;
 static unsigned long lastReconnectAttempt = 0;
+
 
 bool initMQTT() {
     Serial.println("Connect to Wifi...");
@@ -45,14 +50,14 @@ bool initMQTT() {
 String startLog() {
     if (!mqttConnected) return "";
     Serial.println("[MQTT] Start Logging Session...");
-    mqttClient.publish("bme", "START");
+    mqttClient.publish("bme", SHORT_PRESS_PAYLOAD);
     return "mqtt_session";
 }
 
 String stopLog() {
     if (!mqttConnected) return "";
     Serial.println("[MQTT] Start Logging Session...");
-    mqttClient.publish("bme", "STOP");
+    mqttClient.publish("bme", LONG_PRESS_PAYLOAD);
     return "mqtt_session";
 }
 
