@@ -10,7 +10,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(realpath "$SCRIPT_DIR/../..")"       # -> PROJECTSOURCE
 VENV_DIR="$PROJECT_DIR/.venv"
-REQUIREMENTS="$PROJECT_DIR/requirements.txt"
+REQUIREMENTS="$PROJECT_DIR/source/tools/requirements.txt"
 PY_SCRIPT="$SCRIPT_DIR/mqtt_logger_v02.py"
 
 SERVICE_FILE="/etc/systemd/system/mqtt_logger.service"
@@ -56,16 +56,6 @@ fi
 
 echo "[INFO] Install dependancies from $REQUIREMENTS ..."
 pip install -r "$REQUIREMENTS"
-
-# === Health-Check: Broker reachable? ===
-echo "[INFO] Check MQTT-Broker ($BROKER_IP:$BROKER_PORT) ..."
-if nc -z -w 3 "$BROKER_IP" "$BROKER_PORT"; then
-  echo "[OK] MQTT-Broker is reachable."
-else
-  echo "[WARN] MQTT-Broker $BROKER_IP:$BROKER_PORT is NOT reachable."
-  echo "       Logger Service is setup anyway."
-fi
-
 
 # --- setup systemd-service ---
 RUN_USER="$(whoami)"

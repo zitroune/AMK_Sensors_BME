@@ -20,9 +20,7 @@ Payload
     "CALIBRATION"   - Indicate a calibration phase.
 
 ## Test
-
 You can test if your pc receives messages published by the MQTT client on the ESP, for example
-
     mosquitto_sub -h 172.27.34.165 -p 1884 -t "bme" -v
 
 ## MQTT LOGGER SERVICE
@@ -32,3 +30,7 @@ On Raspberry Pi
     cd PROJECTSOURCE/src/tools
     chmod +x install_logger.sh
     ./install_logger.sh
+
+username pi
+pw pi
+
