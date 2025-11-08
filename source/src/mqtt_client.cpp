@@ -4,7 +4,7 @@
 #include <WiFi.h>
 #include <PubSubClient.h>
 
-#define LONG_PRESS_PAYLOAD "CALIBRATION"
+#define LONG_PRESS_PAYLOAD "STOP"
 #define SHORT_PRESS_PAYLOAD "START"
 
 

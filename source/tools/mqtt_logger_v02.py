@@ -86,6 +86,7 @@ def append_to_log(payload: str):
 
 # --- MQTT Callbacks ---
 def on_message(client, userdata, msg):
+    global logging_active
     payload = msg.payload.decode().strip()
 
     if payload.upper() == "START": 
