@@ -10,8 +10,8 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(realpath "$SCRIPT_DIR/../..")"       # -> PROJECTSOURCE
 VENV_DIR="$PROJECT_DIR/.venv"
-REQUIREMENTS="$PROJECT_DIR/source/tools/requirements.txt"
-PY_SCRIPT="$SCRIPT_DIR/mqtt_logger_v02.py"
+REQUIREMENTS="$PROJECT_DIR/source/tools/requirements_mqtt.txt"
+PY_SCRIPT="$SCRIPT_DIR/mqtt_logger.py"
 
 SERVICE_FILE="/etc/systemd/system/mqtt_logger.service"
 LOG_PATH="$PROJECT_DIR/mqtt_logger.log"
@@ -89,4 +89,4 @@ echo
 echo "[INFO] Done. State:"
 sudo systemctl status mqtt_logger.service --no-pager
 echo
-echo "[HINWEIS] Running Logs: tail -f \"$LOG_PATH\""
+echo "[INFO] Running Logs: tail -f \"$LOG_PATH\""
