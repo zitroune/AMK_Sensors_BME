@@ -2,64 +2,60 @@
 #include <Wire.h>
 #include <Adafruit_Sensor.h>
 #include <Adafruit_BME680.h>
+#include "mqtt_client.h"
+
+#include "button_logic.h"
 
 #define TEMPERATURESENSOR 200
-#define BUTTONPIN 0
+#define BAUDRATE 115200
+#define LOOP_INTERVALL 1000
+const unsigned long MEASUREMENT_DURATION = 24UL * 60UL * 60UL * 1000UL;  // 24h in ms
 
 Adafruit_BME680 bme;
-static bool lastButtonState = HIGH;
-static int measurementCounter = 1;
-static int timeSinceLastMeasurement = 0;
+unsigned long lastLog = 0;
 
 void setup() {
-  // put your setup code here, to run once:
-  Serial.begin(115200);
+  // run once:
+  Serial.begin(BAUDRATE);
+  delay(3000);
+
+  setupButtonInterrupt();
 
   if (!bme.begin()){
     Serial.println("This is not valid sensor");
     while(1);
   }
-
-  Serial.print("Start,1\n");
+  
+  initMQTT();
+  startLog();
+  Serial.println("Press button to log new measurement, long press to stop logging.");
 }
 
 void loop() {
-  // put your main code here, to run repeatedly:
+  // run repeatedly:
 
-  if (digitalRead(BUTTONPIN) == LOW) {
-    // End of Previous measurement
-    Serial.print("End,");
-    Serial.print(measurementCounter);
-    Serial.print(",");
-    Serial.print((millis()-timeSinceLastMeasurement)/1000.0);
-    timeSinceLastMeasurement = millis();
-    Serial.print("\n");
+  mqttLoop();
 
-    // Start of new measurement
-    measurementCounter++;
-    Serial.print("Start,");
-    Serial.print(measurementCounter);
-    Serial.print("\n");
+  if (buttonPressed) {
+    handleButtonAction();
   }
 
-  if (bme.performReading()){
+  // Guards
+  //if (!loggingActive) return;
+  if (millis() - lastLog <= LOOP_INTERVALL) return; // Replaces delay(1000);
+  if (!bme.performReading()) return;
 
-    float temperature = bme.temperature;
-    float humidity = bme.humidity;
-    float pressure = bme.pressure/100.0;
-    float resistance = bme.gas_resistance/1000.0;
+  lastLog = millis();
 
-    Serial.print(temperature);
+  // Read data
+  float temperature = bme.temperature;
+  float humidity = bme.humidity;
+  float pressure = bme.pressure/100.0;
+  float resistance = bme.gas_resistance/1000.0;
 
-    Serial.print(",");
-    Serial.print(humidity);
+  // Serial output
+  Serial.printf("%.2f,%.2f,%.2f,%.2f\n", temperature, humidity, pressure, resistance);
 
-    Serial.print(",");
-    Serial.print(pressure);
-
-    Serial.print(",");
-    Serial.print(resistance);
-
-    Serial.print("\n"); 
-  }
+  // MQTT logging
+  logToMQTT(temperature, humidity, pressure, resistance);
 }
