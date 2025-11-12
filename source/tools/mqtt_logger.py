@@ -9,7 +9,7 @@ from pathlib import Path
 def load_mqtt_config():
     secrets_path = Path(__file__).resolve().parents[1] / "include" / "secrets.h"
     broker = "localhost"    # fallback
-    port = 1883             # fallback
+    port = 1885             # fallback
 
     if not secrets_path.exists():
         print(f"[WARN] {secrets_path} not found. Using defaults: {broker}:{port}")
